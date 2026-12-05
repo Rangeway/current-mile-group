@@ -1,0 +1,90 @@
+---
+import "@fontsource/raleway/600.css";
+import "@fontsource/raleway/700.css";
+import "@fontsource/source-sans-3/400.css";
+import "@fontsource/source-sans-3/600.css";
+import "../styles/global.css";
+import "../styles/locations.css";
+import "../styles/header-pill.css";
+import Header from "../components/Header.astro";
+import LogoSprite from "../components/LogoSprite.astro";
+import Footer from "../components/Footer.astro";
+import { SITE, LINKS } from "../config";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const {
+  title = "Current Mile · Travel farther. Stop better.",
+  description = SITE.description,
+  image = "/images/og.jpg",
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const ogImage = new URL(image, Astro.site).toString();
+
+const orgJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE.name,
+  legalName: SITE.legalName,
+  url: SITE.origin,
+  logo: `${SITE.origin}/favicon.svg`,
+  description: SITE.description,
+  email: SITE.email,
+  telephone: SITE.phone,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: SITE.address.street,
+    addressLocality: SITE.address.city,
+    addressRegion: SITE.address.region,
+    postalCode: SITE.address.postal,
+    addressCountry: SITE.address.country,
+  },
+  sameAs: [LINKS.bluesky, LINKS.instagram, LINKS.linkedin, LINKS.x, LINKS.newsroom, LINKS.fieldNotes],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {SITE.noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F5EBDD" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#232524" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Current Mile" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />
+    <script is:inline defer src="https://tinylytics.app/js/script.js" data-site="9_N5xEnQSTdibXFSDoqf"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <LogoSprite />
+    <div class="pg D">
+      <Header />
+      <main id="main">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+  </body>
+</html>

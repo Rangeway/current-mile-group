@@ -1,48 +1,33 @@
 {
-  "name": "current-mile-group-site",
+  "name": "rangeway-redesign",
+  "type": "module",
   "version": "0.1.0",
   "private": true,
-  "engines": {
-    "node": ">=22.13.0"
-  },
   "scripts": {
-    "dev": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext dev",
-    "build": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext build",
-    "start": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext start",
-    "test": "npm run build && node --test tests/rendered-html.test.mjs",
-    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "db:generate": "drizzle-kit generate"
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "node scripts/prepare-site.mjs && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test test/site-regressions.test.mjs",
+    "astro": "astro"
   },
   "dependencies": {
-    "drizzle-orm": "0.45.2",
-    "next": "16.4.3",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "@astrojs/sitemap": "^3.7.4",
+    "@fontsource/raleway": "^5.2.8",
+    "@fontsource/source-sans-3": "^5.2.9",
+    "astro": "^7.4.2",
+    "graphql": "^16.15.0",
+    "graphql-ws": "^6.4.3",
+    "mapbox-gl": "^3.36.1",
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.65.0",
-    "@tailwindcss/postcss": "4.2.1",
-    "@types/node": "22.19.19",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "@vitejs/plugin-react": "6.0.2",
-    "@vitejs/plugin-rsc": "0.5.26",
-    "drizzle-kit": "0.31.10",
-    "eslint": "9.39.4",
-    "eslint-config-next": "16.4.3",
-    "react-server-dom-webpack": "19.3.1",
-    "tailwindcss": "4.2.1",
-    "typescript": "5.9.3",
-    "vinext": "0.0.50",
-    "vite": "8.3.5",
-    "wrangler": "4.152.0"
+    "@astrojs/check": "^0.9.8",
+    "@types/geojson": "^7946.0.16",
+    "typescript": "^5.6.3"
   },
-  "type": "module",
   "overrides": {
-    "image-size": "^2.0.4",
-    "undici": "^7.30.1",
-    "@esbuild-kit/core-utils": {
-      "esbuild": "^0.25.12"
-    }
+    "yaml": "^2.8.3"
   }
 }

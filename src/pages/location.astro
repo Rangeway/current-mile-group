@@ -1,0 +1,139 @@
+---
+import "../styles/locations.css";
+import Base from "../layouts/Base.astro";
+import { BUILD_ID } from "../lib/build-id";
+---
+
+<Base title="Location · Current Mile" description="Live charger availability and pricing at a Current Mile location.">
+<section class="loc-d" data-location data-build={BUILD_ID}><div class="w">
+  <p class="loc-back"><a href="/locations"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M11 18l-6-6 6-6"></path></svg>All locations</a></p>
+  <div data-gallery></div>
+  <div data-body><p class="mut loc-wait">Loading location.</p></div>
+</div></section>
+</Base>
+
+<script>
+  import {
+    FORMAT_LABEL, FORMAT_SLUG, MAPBOX_TOKEN, STALL_LABEL, availability, directionsUrl, esc, facilityLabel, findSite,
+    fullAddress, hasPin, hoursRows, maxPowerKw, reloadOnNewBuild, sharedTariff, siteKey, tariffRows,
+    timeOfDay, updatedText, watchSites, type Site, type Snapshot,
+  } from "../lib/live-sites";
+
+  const root = document.querySelector<HTMLElement>("[data-location]")!;
+  const gallery = root.querySelector<HTMLElement>("[data-gallery]")!;
+  const body = root.querySelector<HTMLElement>("[data-body]")!;
+  const key = new URLSearchParams(location.search).get("site") ?? "";
+  let shownPhotos = "";
+
+  const rows = (pairs: [string, string][]) =>
+    `<dl class="loc-rows">${pairs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+
+  function renderGallery(s: Site) {
+    const photos = s.photos ?? [];
+    const sig = JSON.stringify(photos);
+    if (sig === shownPhotos) return;
+    shownPhotos = sig;
+    if (!photos.length) {
+      gallery.innerHTML = "";
+      return;
+    }
+    const [first, ...rest] = photos;
+    const img = (src: string, eager = false) =>
+      `<figure><img src="${esc(src)}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.parentElement.remove()"></figure>`;
+    gallery.innerHTML = `<div class="loc-gal${rest.length ? "" : " one"}">${img(first, true)}${rest.length ? `<div class="loc-gal-rest">${rest.slice(0, 4).map((p) => img(p)).join("")}</div>` : ""}</div>`;
+  }
+
+  function panel(s: Site, snap: Snapshot) {
+    const a = availability(s);
+    let main: string;
+    if (a.kind === "known") {
+      const unknown = a.unknown ? `<p class="loc-unk">${a.unknown} ${a.unknown === 1 ? "stall is" : "stalls are"} not reporting</p>` : "";
+      main = `<p class="loc-av ${a.available > 0 ? "open" : "busy"}"><i></i>${esc(a.label)}</p><p class="loc-big"><b>${a.available}</b> of ${a.total}</p>${unknown}`;
+    } else {
+      main = `<p class="loc-av ${a.kind}"><i></i>${esc(a.label)}</p>`;
+    }
+    return `<aside class="loc-panel" aria-live="polite">${main}<p class="loc-upd">${esc(updatedText(snap))}</p></aside>`;
+  }
+
+  function chargers(s: Site) {
+    if (!s.chargers.length) return "";
+    const shared = sharedTariff(s);
+    const stalls = s.chargers.flatMap((station) =>
+      station.evses.map((evse) => {
+        const types = [...new Set(evse.connectors.map((c) => c.type).filter(Boolean))].join(", ");
+        const watts = Math.max(0, ...evse.connectors.map((c) => c.maximumPowerWatts ?? 0));
+        const reported = evse.connectors.map((c) => c.statusReportedAt).filter(Boolean).sort().pop();
+        const own = !shared && evse.connectors[0]?.tariff ? tariffRows(evse.connectors[0].tariff).find(([k]) => k === "Energy")?.[1] : null;
+        const facts = [types, watts ? `${Math.round(watts / 1000)} kW` : null, own].filter(Boolean).join(" · ");
+        const label = s.chargers.length > 1 ? `Charger ${station.number}, stall ${evse.number}` : `Stall ${evse.number}`;
+        return `<li><div><b>${esc(label)}</b>${facts ? `<span class="mut">${esc(facts)}</span>` : ""}</div>
+          <div class="loc-st"><span class="loc-av ${evse.state}"><i></i>${esc(STALL_LABEL[evse.state])}</span>
+          ${reported ? `<span class="mut">Reported ${esc(timeOfDay(new Date(reported)))}</span>` : ""}</div></li>`;
+      }),
+    );
+    return `<section><h2>Chargers</h2><ul class="loc-stalls">${stalls.join("")}</ul></section>`;
+  }
+
+  function pricing(s: Site) {
+    if (s.comingSoon || !s.chargers.length) return "";
+    const shared = sharedTariff(s);
+    const content = shared
+      ? rows(tariffRows(shared))
+      : `<p class="mut">Pricing varies by stall and is listed with each stall above.</p>`;
+    if (shared && !tariffRows(shared).length) return "";
+    return `<section><h2>Pricing</h2>${content}<p class="loc-note mut">The price of a session can depend on how it is started and paid for.</p></section>`;
+  }
+
+  function staticMap(s: Site) {
+    if (!hasPin(s)) return "";
+    const ll = `${s.longitude},${s.latitude}`;
+    const url = (style: string, pin: string) =>
+      `https://api.mapbox.com/styles/v1/mapbox/${style}/static/pin-l+${pin}(${ll})/${ll},13.5,0/720x440@2x?access_token=${MAPBOX_TOKEN}&attribution=false&logo=false`;
+    return `<a class="loc-smap" href="${esc(directionsUrl(s))}" target="_blank" rel="noopener noreferrer" aria-label="Open directions in Google Maps">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="${esc(url("dark-v11", "F4A855"))}"><img src="${esc(url("light-v11", "505B4D"))}" alt="Map showing the location" loading="lazy" decoding="async" width="720" height="440"></picture></a>`;
+  }
+
+  function render(snap: Snapshot) {
+    const s = findSite(snap.sites, key);
+    if (!s) {
+      gallery.innerHTML = "";
+      shownPhotos = "";
+      document.title = "Location not found · Current Mile";
+      body.innerHTML = `<div class="loc-none"><h1>Location not found.</h1><p class="mut">This location isn't listed right now.</p><div class="cta"><a class="sm" href="/locations">See all locations</a></div></div>`;
+      return;
+    }
+    if (siteKey(s) !== key) history.replaceState(null, "", `/location/?site=${encodeURIComponent(siteKey(s))}`);
+    document.title = `${s.name} · Current Mile`;
+    renderGallery(s);
+    const kw = maxPowerKw(s);
+    const facts: [string, string][] = [];
+    if (s.format) facts.push(["Format", FORMAT_LABEL[s.format]]);
+    if (kw) facts.push(["Power", `Up to ${kw} kW`]);
+    if (s.totalCount) facts.push(["Stalls", String(s.totalCount)]);
+    const hours = hoursRows(s.openingHours);
+    const amenities = (s.facilities ?? []).map(facilityLabel);
+    const formatLink = s.format ? `<a class="ol" href="/network/${FORMAT_SLUG[s.format]}">About ${esc(FORMAT_LABEL[s.format])}</a>` : "";
+    const main = chargers(s) + pricing(s);
+    body.innerHTML = `
+      <div class="loc-hd${snap.stale ? " stale" : ""}">
+        <div class="loc-id"><h1>${esc(s.name)}</h1><p class="mut">${esc(fullAddress(s))}</p>
+          ${facts.length ? rows(facts) : ""}
+          <div class="cta"><a class="sm" href="${esc(directionsUrl(s))}" target="_blank" rel="noopener noreferrer">Directions</a>${formatLink}</div></div>
+        ${panel(s, snap)}
+      </div>
+      <div class="loc-grid${main ? "" : " solo"}${snap.stale ? " stale" : ""}">
+        ${main ? `<div class="loc-main">${main}</div>` : ""}
+        <div class="loc-aside">
+          ${hours ? `<section><h2>Hours</h2>${rows(hours)}</section>` : ""}
+          ${amenities.length ? `<section><h2>Amenities</h2><ul class="loc-tags">${amenities.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></section>` : ""}
+          ${staticMap(s)}
+        </div>
+      </div>`;
+  }
+
+  if (!key) location.replace("/locations");
+  watchSites(render, () => {
+    body.innerHTML = `<div class="loc-none"><h1>Location unavailable.</h1><p class="mut">Locations couldn't be loaded. Check your connection and refresh the page.</p><div class="cta"><a class="sm" href="/locations">See all locations</a></div></div>`;
+  });
+  reloadOnNewBuild(root.dataset.build!);
+</script>

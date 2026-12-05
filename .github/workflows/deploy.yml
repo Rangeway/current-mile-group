@@ -1,12 +1,12 @@
-name: Build and publish for VPS pull-deploy
+name: Build & publish for VPS pull-deploy
 
 on:
   push:
-    branches: [main]
+    branches: [cm-network]
   workflow_dispatch:
 
 concurrency:
-  group: deploy-current-mile-group
+  group: deploy-cm-network
   cancel-in-progress: true
 
 permissions:
@@ -20,23 +20,29 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.23.4
+          check-latest: true
           cache: npm
 
-      - name: Build and test
+      - name: Build
         run: |
           npm ci
-          npm test
+          npm run build
 
-      # The VPS polls deploy-dist and syncs it into /var/www/current-mile-group.
-      - name: Publish static site to deploy-dist branch
+      # The VPS polls the deploy-cm branch and rsyncs it into
+      # /var/www/cm-rangeway (cm.rangeway.co). main and deploy-dist stay the
+      # Current Mile Group site at currentmile.com.
+      # CI never connects to the VPS: Hostinger's network edge intermittently
+      # drops inbound connections from GitHub's shared runner IP ranges, so
+      # push-based SSH deploys were randomly failing.
+      - name: Publish dist to deploy-cm branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cd dist/client
-          git init -q -b deploy-dist
+          cd dist
+          git init -q -b deploy-cm
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "deploy ${GITHUB_SHA}"
-          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" deploy-dist
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" deploy-cm

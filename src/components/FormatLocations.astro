@@ -1,0 +1,37 @@
+---
+// The three most recently added Overlook sites of one format, kept live. Hidden until the format has a site.
+import "../styles/locations.css";
+import type { Format } from "../lib/live-sites";
+import { FORMAT_LABEL } from "../lib/live-sites";
+
+interface Props {
+  format: Format;
+}
+const { format } = Astro.props;
+---
+
+<section class="sec loc-fmt" data-format-locations={format} hidden><div class="w">
+  <div class="ctr"><h2>{FORMAT_LABEL[format]} locations</h2></div>
+  <ol class="loc-trio" data-list></ol>
+  <div class="loc-fmt-cta"><a class="ol" href="/locations">See all locations</a></div>
+</div></section>
+
+<script>
+  import { watchSites, type Format } from "../lib/live-sites";
+  import { siteCard } from "../lib/site-card";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-format-locations]")) {
+    const format = root.dataset.formatLocations as Format;
+    const list = root.querySelector<HTMLElement>("[data-list]")!;
+    watchSites(
+      (snap) => {
+        // Overlook gives no added or opening date, so the newest site is the highest location ID.
+        const sites = snap.sites.filter((s) => s.format === format).sort((a, b) => b.locationId - a.locationId).slice(0, 3);
+        root.hidden = sites.length === 0;
+        list.innerHTML = sites.map((s) => siteCard(s, { showFormat: false })).join("");
+        root.classList.toggle("stale", snap.stale);
+      },
+      () => {},
+    );
+  }
+</script>

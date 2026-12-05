@@ -1,0 +1,6 @@
+/* Preview: the header is always the floating frosted-glass pill, fixed in place, instead of a
+   full-width bar that contracts on scroll. Values match the pill state in global.css. */
+.D .nav .top{width:min(calc(100% - 48px),1080px);min-height:58px;margin-top:11px;padding:0 26px;border-color:var(--glass-line);border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 14px 34px var(--glass-sh),inset 0 1px 0 var(--glass-hi);transition:none}
+@media (max-width:760px){
+.D .nav .top{width:calc(100% - 24px);min-height:52px;margin-top:8px;padding:0 22px 0 20px}
+}

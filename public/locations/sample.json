@@ -1,0 +1,82 @@
+{
+  "locations": [
+    {
+      "locationId": 99002,
+      "name": "Feed test coming soon",
+      "address": "",
+      "city": "Test City",
+      "state": "AZ",
+      "postalCode": "",
+      "country": "US",
+      "longitude": -110.9,
+      "latitude": 32.2,
+      "timeZone": "America/Phoenix",
+      "openingHours": null,
+      "facilities": null,
+      "format": "basecamp",
+      "slug": "feed-test-coming-soon",
+      "photos": [],
+      "comingSoon": true,
+      "chargers": [],
+      "availableCount": 0,
+      "occupiedCount": 0,
+      "unavailableCount": 0,
+      "unknownCount": 0,
+      "totalCount": 0,
+      "lastChargerMessageAt": null
+    },
+    {
+      "locationId": 99001,
+      "name": "Feed test open",
+      "address": "100 Test Drive",
+      "city": "Test City",
+      "state": "CA",
+      "postalCode": "90210",
+      "country": "US",
+      "longitude": -118.4,
+      "latitude": 34.1,
+      "timeZone": "America/Los_Angeles",
+      "openingHours": null,
+      "facilities": ["CAFE"],
+      "format": "trailhead",
+      "slug": "feed-test-open",
+      "photos": ["https://example.com/site.jpg"],
+      "comingSoon": false,
+      "chargers": [
+        {
+          "evses": [
+            {
+              "state": "available",
+              "number": 1,
+              "connectors": [
+                {
+                  "type": "NACS",
+                  "number": 1,
+                  "status": "Available",
+                  "tariff": {
+                    "taxRate": 3.5,
+                    "currency": "USD",
+                    "pricePerKwh": 0.45,
+                    "pricePerMin": null,
+                    "idlePricePerMin": 0.5,
+                    "pricePerSession": 0,
+                    "idleGraceMinutes": 10
+                  },
+                  "statusReportedAt": "2026-12-03T22:52:08.084534+00:00",
+                  "maximumPowerWatts": 180000
+                }
+              ]
+            }
+          ],
+          "number": 1
+        }
+      ],
+      "availableCount": 1,
+      "occupiedCount": 0,
+      "unavailableCount": 0,
+      "unknownCount": 0,
+      "totalCount": 1,
+      "lastChargerMessageAt": "2026-12-03T22:52:08.084534+00:00"
+    }
+  ]
+}

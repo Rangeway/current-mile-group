@@ -1,0 +1,77 @@
+---
+import Logo from "./Logo.astro";
+import { LINKS } from "../config";
+
+const nav = [
+  { label: "Network", href: "/network" },
+  { label: "Our Story", href: "/our-story" },
+  { label: "Partners", href: "/partners" },
+  { label: "Newsroom", href: LINKS.newsroom, external: true },
+  { label: "Contact", href: "/contact" },
+];
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) =>
+  path === href || path.startsWith(`${href}/`) || (href === "/locations" && path === "/location");
+const ext = { target: "_blank", rel: "noopener noreferrer" };
+const locations = { label: "Locations", href: "/locations" };
+---
+
+<header class="nav" id="site-nav" data-header>
+<div class="top">
+  <a class="logo" href="/" aria-label="Current Mile home">
+    <Logo />
+  </a>
+  <nav aria-label="Primary">
+    <a class="nl" href={locations.href} aria-current={isCurrent(locations.href) ? "page" : undefined}>{locations.label}</a>
+    {nav.map((item) => (
+      <a href={item.href} aria-current={!item.external && isCurrent(item.href) ? "page" : undefined} {...(item.external ? ext : {})}>{item.label}</a>
+    ))}
+  </nav>
+  <div class="right">
+    <a class="sm" href={locations.href} aria-current={isCurrent(locations.href) ? "page" : undefined}>{locations.label}</a>
+    <button class="mb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-menu-open><i aria-hidden="true"></i><i aria-hidden="true"></i></button>
+  </div>
+</div>
+</header>
+
+<div class="menu" id="menu" hidden data-menu>
+  <div class="mtop">
+    <a class="logo" href="/" aria-label="Current Mile home"><Logo /></a>
+    <button class="mb x" type="button" style="display:block" aria-label="Close menu" data-menu-close><i aria-hidden="true"></i><i aria-hidden="true"></i></button>
+  </div>
+  <nav aria-label="Menu">
+    <a href={locations.href} aria-current={isCurrent(locations.href) ? "page" : undefined}>{locations.label}</a>
+    {nav.map((item) => (
+      <a href={item.href} aria-current={!item.external && isCurrent(item.href) ? "page" : undefined} {...(item.external ? ext : {})}>{item.label}</a>
+    ))}
+  </nav>
+  <div class="more">
+    <a href="/commitments">Our Commitments</a>
+    <a href={LINKS.investorPortal} {...ext}>Investors Portal</a>
+    <a href={LINKS.fieldNotes} {...ext}>Field Notes</a>
+  </div>
+</div>
+
+<script>
+  const panel = document.querySelector<HTMLElement>("[data-menu]");
+  const open = document.querySelector<HTMLButtonElement>("[data-menu-open]");
+  const close = document.querySelector<HTMLButtonElement>("[data-menu-close]");
+
+  const setMenu = (show: boolean) => {
+    if (!panel || !open) return;
+    panel.hidden = !show;
+    open.setAttribute("aria-expanded", String(show));
+    document.body.classList.toggle("menu-open", show);
+    (show ? close : open)?.focus();
+  };
+
+  open?.addEventListener("click", () => setMenu(true));
+  close?.addEventListener("click", () => setMenu(false));
+  panel?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setMenu(false)));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && panel && !panel.hidden) setMenu(false);
+  });
+  window.matchMedia("(min-width: 761px)").addEventListener("change", (event) => {
+    if (event.matches && panel && !panel.hidden) setMenu(false);
+  });
+</script>

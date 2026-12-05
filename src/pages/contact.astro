@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE } from "../config";
+---
+
+<Base title="Contact · Current Mile" description="Reach Current Mile. Questions about the network, partnerships, investors, or joining the team.">
+<section class="ph"><div class="w"><h1>Say hello.</h1><p>Questions about the network, partnerships, investors, or joining the team. We read every note.</p></div></section>
+<section><div class="w"><div class="ct"><div><h2>A real reply.</h2><p class="mut">Current Mile is still small enough that every note is read by a person, not routed through a ticket queue. Expect a reply within two business days. Investor and partnership notes usually move faster.</p><ul class="it"><li><h3>Press and media</h3><p>The <a href="https://newsroom.rangeway.co" target="_blank" rel="noopener noreferrer">Newsroom</a> has releases, media kits, and the fastest door to our comms team. For time-sensitive inquiries, email <a href="mailto:media@rangeway.co">media@rangeway.co</a>.</p></li><li><h3>Open roles</h3><p>Current postings live on our <a href="https://www.linkedin.com/company/rangewayenergy/jobs/" target="_blank" rel="noopener noreferrer">LinkedIn jobs page</a>. For an introduction or a role not yet listed, select "Careers" in the form.</p></li><li><h3>Investor access</h3><p>Approved investors can continue in the separate Investors Portal. Select "Investor" to request access, or email <a href="mailto:investors@rangeway.co">investors@rangeway.co</a> directly.</p></li><li><h3>Drivers and everything else</h3><p>Questions about the network, the driver's lounge experience, or working with Current Mile. Use the form and we'll route it.</p></li></ul></div>
+<div class="card"><h2>Start a conversation.</h2><p class="mut">Pick what applies from the dropdown and we'll route your note to the right inbox.</p>
+<form action="https://formsubmit.co/hello@rangeway.co" method="POST">
+<input type="hidden" name="_subject" value="New Current Mile Website Inquiry">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_next" value={`${SITE.origin}/contact/thanks`}>
+<input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="row"><label><span>Name</span><input type="text" name="name" autocomplete="name" required></label><label><span>Email</span><input type="email" name="email" autocomplete="email" required></label></div>
+<label><span>Interest</span><select name="interest" required><option value="">Select one</option><option>EV Driver</option><option>Potential Partner</option><option>Investor</option><option>Careers</option><option>Media</option><option>Other</option></select></label>
+<label><span>Message</span><textarea name="message" rows="5" required></textarea></label>
+<button class="sm" type="submit">Send message</button></form></div></div></div></section>
+<div class="end"></div>
+</Base>

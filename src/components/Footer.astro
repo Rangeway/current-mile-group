@@ -1,0 +1,51 @@
+---
+import Logo from "./Logo.astro";
+import { SITE, LINKS } from "../config";
+
+const year = new Date().getFullYear();
+const ext = { target: "_blank", rel: "noopener noreferrer" };
+---
+
+<footer class="ft">
+  <div class="w">
+    <p class="ftag"><span>Travel farther.</span> <span>Stop <em>better.</em></span></p>
+    <div class="fg">
+      <div class="fb">
+        <a class="logo" href="/" aria-label="Current Mile home"><Logo /></a>
+        <address>
+          {SITE.address.street}<br />
+          {SITE.address.city}, {SITE.address.region} {SITE.address.postal}<br />
+          <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a><br />
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </address>
+      </div>
+      <nav aria-label="Explore">
+        <h3>Explore</h3>
+        <a href="/network">Network</a>
+        <a href="/locations">Locations</a>
+        <a href="/our-story">Our Story</a>
+        <a href="/partners">Partners</a>
+        <a href="/commitments">Our Commitments</a>
+        <a href="/contact">Contact</a>
+      </nav>
+      <nav aria-label="Company">
+        <h3>Company</h3>
+        <a href={LINKS.investorPortal} {...ext}>Investors Portal</a>
+        <a href={LINKS.newsroom} {...ext}>Newsroom</a>
+        <a href={LINKS.fieldNotes} {...ext}>Field Notes</a>
+      </nav>
+      <nav aria-label="Follow">
+        <h3>Follow</h3>
+        <a href={LINKS.bluesky} {...ext}>Bluesky</a>
+        <a href={LINKS.instagram} {...ext}>Instagram</a>
+        <a href={LINKS.linkedin} {...ext}>LinkedIn</a>
+        <a href={LINKS.x} {...ext}>X</a>
+      </nav>
+    </div>
+    <div class="fine">
+      <span>© {year} {SITE.legalName}</span>
+      <span><a href="/privacy">Privacy</a><a href="/terms">Terms</a></span>
+    </div>
+    <p class="cnote">Site images are concept renderings.</p>
+  </div>
+</footer>

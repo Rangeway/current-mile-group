@@ -1,0 +1,248 @@
+---
+import "mapbox-gl/dist/mapbox-gl.css";
+import "../styles/locations.css";
+import Base from "../layouts/Base.astro";
+import { BUILD_ID } from "../lib/build-id";
+---
+
+<Base title="Locations · Current Mile" description="Current Mile locations with live charger availability and pricing.">
+<section><div class="hero dk loc-photo"><img src="/images/photos/waystation-blue-hour-1800.webp" srcset="/images/photos/waystation-blue-hour-900.webp 900w, /images/photos/waystation-blue-hour-1800.webp 1672w" sizes="100vw" width="1672" height="941" loading="eager" fetchpriority="high" decoding="async" alt="A Pavilion canopy lit at blue hour beside a desert highway" style="object-position:50% 60%">
+<div class="ht in"><h1>Locations</h1><p>Each Current Mile location is shaped by its corridor and community, and held to the same hospitality standard across the network.</p></div></div></section>
+<section class="loc-top" data-locations data-build={BUILD_ID}>
+  <div class="hero loc-hero">
+    <div class="loc-map" data-map aria-label="Map of Current Mile locations" role="region"></div>
+    <p class="loc-key" aria-hidden="true"><span><i class="open"></i>Open</span><span><i class="soon"></i>Coming Soon</span></p>
+  </div>
+  <div class="bar four loc-bar" role="group" aria-label="Filter by format">
+    <button type="button" aria-pressed="true" data-filter="all"><b>All locations</b><span data-n></span></button>
+    <button type="button" aria-pressed="false" data-filter="trailhead"><b><span class="lbl"><i class="sw f-trailhead" aria-hidden="true"></i>Grove</span></b><span data-n></span></button>
+    <button type="button" aria-pressed="false" data-filter="waystation"><b><span class="lbl"><i class="sw f-waystation" aria-hidden="true"></i>Pavilion</span></b><span data-n></span></button>
+    <button type="button" aria-pressed="false" data-filter="basecamp"><b><span class="lbl"><i class="sw f-basecamp" aria-hidden="true"></i>Reserve</span></b><span data-n></span></button>
+  </div>
+  <div class="w loc-body">
+    <p class="loc-upd" data-updated aria-live="polite"></p>
+    <ol class="loc-cards" data-list aria-live="polite"></ol>
+    <p class="loc-empty mut" data-empty hidden>No locations match this filter.</p>
+    <p class="loc-empty mut" data-error hidden>Locations couldn't be loaded. Check your connection and refresh the page.</p>
+  </div>
+</section>
+<section class="loc-band"><div class="w"><div class="ctr"><h2>One standard, three expressions.</h2><p class="mut">Each format delivers the same hospitality promise at a scale that fits the corridor.</p></div>
+<div class="loc-fs"><a class="loc-f f-trailhead" href="/network/grove"><figure><img src="/images/photos/trailhead-market-2-900.webp" srcset="/images/photos/trailhead-market-2-900.webp 900w, /images/photos/trailhead-market-2-1800.webp 1672w" sizes="(max-width: 760px) 100vw, 33vw" width="1672" height="941" loading="lazy" decoding="async" alt="A Grove with charging in front of a neighborhood market"></figure><b><span class="lbl"><i class="sw" aria-hidden="true"></i>Grove</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></b><span>The stop that always works</span></a><a class="loc-f f-waystation" href="/network/pavilion"><figure><img src="/images/photos/waystation-day-900.webp" srcset="/images/photos/waystation-day-900.webp 900w, /images/photos/waystation-day-1800.webp 1672w" sizes="(max-width: 760px) 100vw, 33vw" width="1672" height="941" loading="lazy" decoding="async" alt="A Pavilion canopy and lounge in daylight"></figure><b><span class="lbl"><i class="sw" aria-hidden="true"></i>Pavilion</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></b><span>Streamlined comfort</span></a><a class="loc-f f-basecamp" href="/network/reserve"><figure><img src="/images/photos/basecamp-day-900.webp" srcset="/images/photos/basecamp-day-900.webp 900w, /images/photos/basecamp-day-1800.webp 1800w" sizes="(max-width: 760px) 100vw, 33vw" width="1800" height="1195" loading="lazy" decoding="async" alt="A Reserve canopy and lodge in daylight below the mountains"></figure><b><span class="lbl"><i class="sw" aria-hidden="true"></i>Reserve</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></b><span>The full-service destination</span></a></div></div></section>
+<section class="close"><h2>The network keeps building.</h2><p>Follow along as new sites come online.</p><div class="cta"><a class="sm" href="https://fieldnotes.rangeway.co" target="_blank" rel="noopener noreferrer">Subscribe to Field Notes</a><a class="ol" href="/our-story">Read our story</a></div></section>
+</Base>
+
+<script>
+  import type { Map as MapboxMap, GeoJSONSource, Popup } from "mapbox-gl";
+  import {
+    MAPBOX_TOKEN, energyPrice, esc, hasPin, place, reloadOnNewBuild, siteHref, siteKey, updatedText,
+    watchSites, type Site, type Snapshot,
+  } from "../lib/live-sites";
+  import { availabilityHtml, siteCard } from "../lib/site-card";
+
+  const root = document.querySelector<HTMLElement>("[data-locations]")!;
+  const list = root.querySelector<HTMLOListElement>("[data-list]")!;
+  const empty = root.querySelector<HTMLElement>("[data-empty]")!;
+  const updated = document.querySelector<HTMLElement>("[data-updated]")!;
+  const mapEl = root.querySelector<HTMLElement>("[data-map]")!;
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+
+  let snapshot: Snapshot | null = null;
+  let filter = "all";
+
+  const visible = () =>
+    (snapshot?.sites ?? [])
+      .filter((s) => filter === "all" || s.format === filter)
+      // Open sites first, then Coming Soon; the feed already orders each by name.
+      .sort((a, b) => Number(a.comingSoon) - Number(b.comingSoon));
+
+  function render() {
+    if (!snapshot) return;
+    const sites = visible();
+    list.innerHTML = sites.map((site) => siteCard(site)).join("");
+    empty.hidden = sites.length > 0;
+    updated.textContent = updatedText(snapshot);
+    root.classList.toggle("stale", snapshot.stale);
+    for (const b of buttons) {
+      const n = b.dataset.filter === "all" ? snapshot.sites.length : snapshot.sites.filter((s) => s.format === b.dataset.filter).length;
+      b.querySelector<HTMLElement>("[data-n]")!.textContent = `${n} ${n === 1 ? "location" : "locations"}`;
+    }
+    updateMap(sites);
+  }
+
+  for (const b of buttons) {
+    b.addEventListener("click", () => {
+      filter = b.dataset.filter!;
+      for (const o of buttons) o.setAttribute("aria-pressed", String(o === b));
+      fitNext = true;
+      render();
+    });
+  }
+
+  // ---------- map ----------
+  let map: MapboxMap | null = null;
+  let popup: Popup | null = null;
+  let mapReady = false;
+  let fitNext = true;
+  let pending: Site[] = [];
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+
+  const PIN = { trailhead: "#F4A855", waystation: "#3E8E8A", basecamp: "#C8553D" };
+
+  function geojson(sites: Site[]) {
+    return {
+      type: "FeatureCollection" as const,
+      features: sites.filter(hasPin).map((s, i) => ({
+        type: "Feature" as const,
+        id: i,
+        geometry: { type: "Point" as const, coordinates: [s.longitude!, s.latitude!] },
+        properties: { key: siteKey(s), format: s.format ?? "none", soon: s.comingSoon },
+      })),
+    };
+  }
+
+  // Mapbox's light and dark styles, recolored to the Current Mile palette.
+  function brandStyle(m: MapboxMap, isDark: boolean) {
+    const c = isDark
+      ? { bg: "#232524", land: "#2A2D2C", park: "#2E342D", water: "#1A1D1C", road: "#3A3E3C", road2: "#323534", text: "#C9C2B6", halo: "#232524", bound: "#4A4E4C" }
+      : { bg: "#F5EBDD", land: "#EFE4D3", park: "#E1E3D2", water: "#C9D3CB", road: "#FFFFFF", road2: "#FBF6EE", text: "#5A5D5B", halo: "#F5EBDD", bound: "#B9B0A2" };
+    for (const layer of m.getStyle().layers ?? []) {
+      const id = layer.id;
+      try {
+        if (layer.type === "background") m.setPaintProperty(id, "background-color", c.bg);
+        else if (layer.type === "fill" && /water/.test(id)) m.setPaintProperty(id, "fill-color", c.water);
+        else if (layer.type === "line" && /water/.test(id)) m.setPaintProperty(id, "line-color", c.water);
+        else if (layer.type === "fill" && /park|landuse|national|landcover|wood|grass/.test(id)) m.setPaintProperty(id, "fill-color", c.park);
+        else if (layer.type === "fill" && /land|building/.test(id)) m.setPaintProperty(id, "fill-color", c.land);
+        else if (layer.type === "line" && /motorway|trunk|primary/.test(id) && !/case/.test(id)) m.setPaintProperty(id, "line-color", c.road);
+        else if (layer.type === "line" && /road|street|secondary|tertiary/.test(id) && !/case/.test(id)) m.setPaintProperty(id, "line-color", c.road2);
+        else if (layer.type === "line" && /admin|boundary/.test(id)) m.setPaintProperty(id, "line-color", c.bound);
+        else if (layer.type === "symbol") {
+          m.setPaintProperty(id, "text-color", c.text);
+          m.setPaintProperty(id, "text-halo-color", c.halo);
+          if (/poi|transit|airport/.test(id)) m.setLayoutProperty(id, "visibility", "none");
+        }
+      } catch {
+        // A layer without that property: leave it as the base style has it.
+      }
+    }
+  }
+
+  function addPins(m: MapboxMap) {
+    m.addSource("sites", { type: "geojson", data: geojson(pending) });
+    // A site without a format yet takes the text color, so it never reads as a fourth format.
+    const color = ["match", ["get", "format"], "trailhead", PIN.trailhead, "waystation", PIN.waystation, "basecamp", PIN.basecamp, dark.matches ? "#F5EBDD" : "#282A29"];
+    m.addLayer({
+      id: "sites",
+      type: "circle",
+      source: "sites",
+      paint: {
+        // Open sites are solid dots; Coming Soon sites are rings in the same format color.
+        "circle-radius": ["case", ["boolean", ["feature-state", "hover"], false], 13, 10],
+        "circle-color": ["case", ["get", "soon"], dark.matches ? "#232524" : "#F5EBDD", color as never],
+        "circle-stroke-color": ["case", ["get", "soon"], color as never, dark.matches ? "#232524" : "#FFFFFF"],
+        "circle-stroke-width": ["case", ["get", "soon"], 3.5, 2.5],
+      },
+    });
+  }
+
+  function fit(m: MapboxMap, sites: Site[]) {
+    const pins = sites.filter(hasPin);
+    if (!pins.length) return;
+    if (pins.length === 1) {
+      m.easeTo({ center: [pins[0].longitude!, pins[0].latitude!], zoom: 11, duration: 0 });
+      return;
+    }
+    const lngs = pins.map((s) => s.longitude!);
+    const lats = pins.map((s) => s.latitude!);
+    // Keep pins clear of the key at the top and the format bar over the bottom edge.
+    const pad = innerWidth > 760 ? { top: 90, bottom: 120, left: 90, right: 90 } : { top: 64, bottom: 56, left: 40, right: 40 };
+    m.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: pad, maxZoom: 11, duration: 0 });
+  }
+
+  function updateMap(sites: Site[]) {
+    pending = sites;
+    if (!map) {
+      initMap();
+      return;
+    }
+    if (!mapReady) return;
+    (map.getSource("sites") as GeoJSONSource | undefined)?.setData(geojson(sites));
+    if (fitNext) {
+      fit(map, sites);
+      fitNext = false;
+    }
+  }
+
+  function popupHtml(s: Site) {
+    const price = s.comingSoon ? null : energyPrice(s);
+    return `<a class="loc-pop" href="${siteHref(s)}"><b>${esc(s.name)}</b><span class="mut">${esc(place(s))}</span>
+      ${price ? `<span class="loc-meta">${esc(price)}</span>` : ""}<span class="loc-avw">${availabilityHtml(s)}</span></a>`;
+  }
+
+  async function initMap() {
+    const { default: mapboxgl } = await import("mapbox-gl");
+    mapboxgl.accessToken = MAPBOX_TOKEN;
+    const style = () => `mapbox://styles/mapbox/${dark.matches ? "dark" : "light"}-v11`;
+    const m = new mapboxgl.Map({ container: mapEl, style: style(), center: [-112, 36], zoom: 4.2, attributionControl: true, cooperativeGestures: true });
+    map = m;
+    m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
+    // The hero's height changes between layouts; re-measure and re-frame the pins when it does.
+    let lastWidth = mapEl.clientWidth;
+    new ResizeObserver(() => {
+      m.resize();
+      if (mapReady && Math.abs(mapEl.clientWidth - lastWidth) > 40) fit(m, pending);
+      lastWidth = mapEl.clientWidth;
+    }).observe(mapEl);
+    m.on("style.load", () => {
+      brandStyle(m, dark.matches);
+      addPins(m);
+      mapReady = true;
+      fitNext = true;
+      m.resize();
+      updateMap(pending);
+    });
+    dark.addEventListener("change", () => {
+      mapReady = false;
+      m.setStyle(style());
+    });
+
+    let hovered: number | null = null;
+    m.on("mousemove", "sites", (e) => {
+      m.getCanvas().style.cursor = "pointer";
+      const id = e.features?.[0]?.id as number | undefined;
+      if (hovered !== null) m.setFeatureState({ source: "sites", id: hovered }, { hover: false });
+      if (id !== undefined) m.setFeatureState({ source: "sites", id }, { hover: true });
+      hovered = id ?? null;
+    });
+    m.on("mouseleave", "sites", () => {
+      m.getCanvas().style.cursor = "";
+      if (hovered !== null) m.setFeatureState({ source: "sites", id: hovered }, { hover: false });
+      hovered = null;
+    });
+    m.on("click", "sites", (e) => {
+      const key = e.features?.[0]?.properties?.key as string | undefined;
+      const site = pending.find((s) => siteKey(s) === key);
+      if (!site || !hasPin(site)) return;
+      popup?.remove();
+      popup = new mapboxgl.Popup({ closeButton: false, offset: 14, maxWidth: "280px", className: "loc-popup" })
+        .setLngLat([site.longitude!, site.latitude!])
+        .setHTML(popupHtml(site))
+        .addTo(m);
+      const item = list.querySelector<HTMLElement>(`[data-key="${CSS.escape(key!)}"]`);
+      list.querySelectorAll(".on").forEach((n) => n.classList.remove("on"));
+      item?.classList.add("on");
+    });
+  }
+
+  watchSites(
+    (next) => {
+      snapshot = next;
+      root.querySelector<HTMLElement>("[data-error]")!.hidden = true;
+      render();
+    },
+    () => {
+      root.querySelector<HTMLElement>("[data-error]")!.hidden = false;
+    },
+  );
+  reloadOnNewBuild(root.dataset.build!);
+</script>
