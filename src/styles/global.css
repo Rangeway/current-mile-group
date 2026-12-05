@@ -230,7 +230,7 @@ body{margin:0}
 .D .bar.two{grid-template-columns:minmax(0,1fr);margin-top:12px}
 .D .bar.two a{min-height:60px;padding:0 22px}
 .D .bar.two .go{align-items:stretch}
-.D .hero.nb .ht h1{font-size:min(44px,11.3vw);font-weight:600;letter-spacing:-.025em}
+.D .hero.nb .ht h1{font-size:min(44px,10.6vw);font-weight:600;letter-spacing:-.025em}
 .D .hero.nb .ht p{font-size:17px;margin-top:12px}
 .D .hero.nb img{object-position:54% 100%}
 .D .ht h1{font-size:40px}
@@ -352,3 +352,4 @@ body.menu-open{overflow:hidden}
 .D .mb.x i:last-child{transform:rotate(-45deg)}
 @media (prefers-reduced-motion:reduce){.D .nav .top,.D .nav .sm{transition:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.D .nav .top{background:var(--bg)}}
+.D .ht h1 .nw{white-space:nowrap}
