@@ -39,7 +39,7 @@ test("retired material stays out", () => {
     assert.doesNotMatch(text, /ChargeVia/, `${file} mentions ChargeVia, which is now Grove`);
     assert.doesNotMatch(text, /Reichgelt/, `${file} mentions a retired team member`);
     assert.doesNotMatch(text, /\b(Trailhead|Waystation|Basecamp)s?\b/, `${file} uses a Rangeway format name`);
-    assert.doesNotMatch(text, /\bRangeway\b(?! Energy, Inc)/, `${file} uses the Rangeway name outside the legal entity`);
+    assert.doesNotMatch(text, /\bRangeway\b/, `${file} uses the Rangeway name`);
     assert.doesNotMatch(text, /@rangeway\.co\b/, `${file} uses a rangeway.co email address`);
   }
 });

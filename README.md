@@ -9,7 +9,7 @@ is untouched by this branch.
 - Formats: Grove (host sites), Pavilion (automated, unstaffed), Reserve (staffed).
   Overlook still keys them as `trailhead`, `waystation` and `basecamp`; the page slugs
   come from `FORMAT_SLUG` in `src/lib/live-sites.ts`.
-- Rangeway Energy, Inc. stays the legal entity; emails and social links are unchanged.
+- Legal entity and copyright: Current Mile Group. Email addresses use currentmile.com; social links still point to the Rangeway accounts.
 - The site stays noindexed (`site.config.mjs`, `public/robots.txt`).
 
 ## Local development
