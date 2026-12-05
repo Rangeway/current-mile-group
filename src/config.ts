@@ -11,7 +11,7 @@ export const SITE = {
   description:
     "America's first hospitality-driven EV charging network. Designed by hospitality operators, with the stop as the product.",
   origin: SITE_ORIGIN,
-  email: "hello@rangeway.co",
+  email: "hello@currentmile.com",
   phone: "+16502002423",
   phoneDisplay: "(650) 200-2423",
   address: {
