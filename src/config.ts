@@ -7,6 +7,7 @@ import { SITE_NOINDEX, SITE_ORIGIN } from "../site.config.mjs";
 export const SITE = {
   name: "Current Mile",
   legalName: "Rangeway Energy, Inc.",
+  copyrightHolder: "Current Mile Group",
   tagline: "Travel farther. Stop better.",
   description:
     "America's first hospitality-driven EV charging network. Designed by hospitality operators, with the stop as the product.",
