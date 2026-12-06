@@ -1,5 +1,7 @@
-# Current Mile network site (cm.rangeway.co)
+# Current Mile network site (retired from cm.rangeway.co)
 
+
+> **Retired Dec 5, 2026.** The Current Mile site now lives in `Rangeway/rangeway-preview` (main) at https://preview.rangeway.co. Make site changes there, not here. Pushes to `cm-network` now publish only `ops/cm-redirect`, which redirects cm.rangeway.co to the same path on preview.rangeway.co and keeps the email-signature wordmark image at its URL.
 The Rangeway preview site rebranded as Current Mile, on the `cm-network` branch of
 this repository. `main` is still the Current Mile Group site at currentmile.com and
 is untouched by this branch.

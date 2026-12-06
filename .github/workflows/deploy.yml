@@ -18,28 +18,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.23.4
-          check-latest: true
-          cache: npm
-
-      - name: Build
-        run: |
-          npm ci
-          npm run build
-
-      # The VPS polls the deploy-cm branch and rsyncs it into
-      # /var/www/cm-rangeway (cm.rangeway.co). main and deploy-dist stay the
-      # Current Mile Group site at currentmile.com.
+      # cm.rangeway.co is retired (Dec 5, 2026): the Current Mile site now lives
+      # in Rangeway/rangeway-preview at preview.rangeway.co. deploy-cm now carries
+      # only ops/cm-redirect: redirect pages that send every path to the same path
+      # on preview.rangeway.co, plus the email-signature wordmark image, which
+      # stays at its URL until the signature moves to currentmile.com.
+      # The VPS polls deploy-cm and rsyncs it into /var/www/cm-rangeway.
+      # main and deploy-dist stay the Current Mile Group site at currentmile.com.
       # CI never connects to the VPS: Hostinger's network edge intermittently
       # drops inbound connections from GitHub's shared runner IP ranges, so
       # push-based SSH deploys were randomly failing.
-      - name: Publish dist to deploy-cm branch
+      - name: Publish the redirect stub to deploy-cm branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cd dist
+          cd ops/cm-redirect
           git init -q -b deploy-cm
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
